@@ -42,7 +42,7 @@
         </div>
 
         <div class="level-badge">
-          <span>⭐</span>
+          <img id="tierLogo" class="level-emblem" src="ASSETS/bronze.png" alt="Bronze tier">
           <div class="level-info">
             <h4>Current Level</h4>
             <p id="currentRank">Level 1 · Beginner Reader</p>
@@ -128,7 +128,15 @@
     const percent = Math.round((done / TOTAL_LESSONS) * 100);
     const level = Math.min(4, Math.floor(done / 10) + 1);
     const rankNames = ["Beginner Reader", "Word Explorer", "Sentence Builder", "Story Reader"];
+    const tierLogos = {
+      1: { src: "ASSETS/bronze.png", alt: "Bronze tier" },
+      2: { src: "ASSETS/silver.png", alt: "Silver tier" },
+      3: { src: "ASSETS/gold.png", alt: "Gold tier" },
+      4: { src: "ASSETS/gold.png", alt: "Gold tier" }
+    };
     const progressList = document.getElementById("progressList");
+    const tierLogo = document.getElementById("tierLogo");
+    const tier = tierLogos[level];
 
     document.getElementById("progressPercent").textContent = percent + "%";
     document.getElementById("progressBar").style.width = percent + "%";
@@ -136,6 +144,8 @@
       done + " of " + TOTAL_LESSONS + " lessons completed";
     document.getElementById("currentRank").textContent =
       "Level " + level + " · " + rankNames[level - 1];
+    tierLogo.src = tier.src;
+    tierLogo.alt = tier.alt;
     progressList.replaceChildren();
     if (completedLessons.length === 0) {
       progressList.textContent = "No completed lessons yet.";

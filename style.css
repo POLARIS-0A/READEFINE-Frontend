@@ -326,8 +326,11 @@ body {
   box-shadow: 0 6px 20px rgba(23, 75, 133, 0.05);
 }
 
-.level-badge span {
-  font-size: 2.8rem; /* Mas malaking icon */
+.level-emblem {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .level-info h4 {
@@ -768,8 +771,9 @@ body {
     gap: 14px;
   }
 
-  .level-badge span {
-    font-size: 2rem;
+  .level-emblem {
+    width: 44px;
+    height: 44px;
   }
 
   .level-info p {
@@ -968,14 +972,20 @@ html[data-page="exam"] #app > * {
 }
 
 .landing-page .features-footer {
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex-wrap: nowrap;
+  justify-content: stretch;
+  gap: 10px;
 }
 
 .landing-page .feature-item {
-  flex: 1 1 190px;
+  min-width: 0;
+  flex: none;
+  width: 100%;
   justify-content: center;
   text-align: center;
+  white-space: normal;
 }
 
 .landing-page .illustration-box {
@@ -1051,7 +1061,30 @@ html[data-page="exam"] #app > * {
   }
 
   .landing-page .feature-item {
-    flex-basis: 100%;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 24px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .landing-page .feature-items {
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 24px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .landing-page .feature-item img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .landing-page .features-footer {
+    gap: 6px;
   }
 }
 
