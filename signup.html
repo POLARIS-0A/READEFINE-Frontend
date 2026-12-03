@@ -136,7 +136,7 @@
 
         <div class="form-group">
           <label class="form-label">Password</label>
-          <input type="password" id="password" class="form-input" placeholder="At least 6 characters" minlength="6" required>
+          <input type="password" id="password" class="form-input" placeholder="At least 8 characters" minlength="8" required>
         </div>
 
         <button type="submit" class="btn-submit">Sign Up</button>
@@ -149,6 +149,7 @@
     </div>
   </div>
 
+  <script src="auth.js"></script>
   <script>
     const form = document.getElementById("signupForm");
     const message = document.getElementById("message");
@@ -158,8 +159,9 @@
       message.textContent = "Creating account...";
 
       try {
-        const res = await fetch("https://readefine-backend.vercel.app/api/auth/signup", {
+        const res = await fetch("/api/auth/signup", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             fullName: document.getElementById("fullName").value,
@@ -176,24 +178,13 @@
         }
 
         if (data.requiresEmailConfirmation) {
-          localStorage.removeItem("accessToken");
-          localStorage.removeItem("user");
-          localStorage.removeItem("readefine_has_account");
-          localStorage.removeItem("readefine_logged_in");
+          readefineAuth.clear();
           message.style.color = "#174B85";
           message.textContent = "Account created. Please confirm your email, then log in.";
           return;
         }
 
-        if (!data.accessToken) {
-          message.textContent = "Account created, but sign-in is not ready. Please log in after confirming your email.";
-          return;
-        }
-
-        localStorage.setItem("accessToken", data.accessToken);
-        localStorage.setItem("user", JSON.stringify(data.user));
-        localStorage.setItem("readefine_has_account", "true");
-        localStorage.setItem("readefine_logged_in", "true");
+        readefineAuth.saveUser(data.user);
         window.location.href = "index.html";
       } catch (err) {
         message.textContent = "Cannot reach the server. Is the backend running?";

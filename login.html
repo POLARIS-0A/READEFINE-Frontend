@@ -216,6 +216,7 @@
       </p>
     </div>
   </div>
+  <script src="auth.js"></script>
   <script>
   const form = document.getElementById("loginForm");
   const message = document.getElementById("message");
@@ -228,8 +229,9 @@
     message.textContent = "Logging in...";
 
     try {
-      const res = await fetch("https://readefine-backend.vercel.app/api/auth/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: document.getElementById("email").value,
@@ -244,8 +246,7 @@
         return;
       }
 
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      readefineAuth.saveUser(data.user);
       window.location.href = postLoginDestination;
     } catch (err) {
       message.textContent = "Cannot reach the server. Is the backend running?";

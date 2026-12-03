@@ -593,13 +593,21 @@
   </div>
  
 
+  <script src="auth.js"></script>
   <script>
     document.querySelectorAll('.landing-nav-links a[data-auth-required]').forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (localStorage.getItem('accessToken')) return;
+      link.addEventListener('click', async (event) => {
         event.preventDefault();
         const destination = link.getAttribute('href');
-        window.location.href = 'login.html?redirect=' + encodeURIComponent(destination);
+        try {
+          const user = await readefineAuth.getSession();
+          window.location.href = user
+            ? destination
+            : 'login.html?redirect=' + encodeURIComponent(destination);
+        } catch (error) {
+          console.error('Could not verify session:', error);
+          window.location.href = 'login.html?redirect=' + encodeURIComponent(destination);
+        }
       });
     });
 

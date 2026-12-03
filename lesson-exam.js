@@ -1,6 +1,6 @@
 window.checkAnswer = async function (question, correctAnswer, userAnswer) {
   try {
-    const res = await fetch("https://readefine-backend.vercel.app/api/exam/check", {
+    const res = await fetch("/api/exam/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, correctAnswer, userAnswer }),
@@ -48,7 +48,7 @@ window.checkAnswer = async function (question, correctAnswer, userAnswer) {
           </ul>
         </div>
         <div class="sidebar-footer">
-          <a href="index.html" class="logout-btn" onclick="localStorage.removeItem('accessToken'); localStorage.removeItem('user'); localStorage.removeItem('readefine_logged_in'); localStorage.removeItem('readefine_has_account')">🚪 Log Out</a>
+          <a href="index.html" class="logout-btn" onclick="logoutAndRedirect(event)">🚪 Log Out</a>
         </div>
       </aside>`;
     return activePage === "lesson"
@@ -450,19 +450,15 @@ window.checkAnswer = async function (question, correctAnswer, userAnswer) {
     }
 
     async function restoreSavedAttempt() {
-      const accessToken = localStorage.getItem("accessToken");
-      if (!accessToken) return;
+      if (!await window.readefineAuth?.getSession()) return;
 
       try {
-        const response = await fetch(`https://readefine-backend.vercel.app/api/exam/attempt/${lessonId}`, {
-          headers: { Authorization: `Bearer ${accessToken}` },
+        const response = await fetch(`/api/exam/attempt/${lessonId}`, {
+          credentials: "same-origin",
         });
         const result = await response.json();
         if (response.status === 401) {
-          localStorage.removeItem("accessToken");
-          localStorage.removeItem("user");
-          localStorage.removeItem("readefine_logged_in");
-          localStorage.removeItem("readefine_has_account");
+          window.readefineAuth?.clear();
         }
         if (!response.ok) throw new Error(result.error || "Could not load your saved exam answers.");
 
@@ -544,15 +540,16 @@ window.checkAnswer = async function (question, correctAnswer, userAnswer) {
       statusModal.classList.add("active");
 
       try {
-        const accessToken = localStorage.getItem("accessToken");
-        if (!accessToken) throw new Error("Please log in before submitting so your exam answers can be saved.");
+        if (!await window.readefineAuth?.getSession()) {
+          throw new Error("Please log in before submitting so your exam answers can be saved.");
+        }
 
-        const response = await fetch(`https://readefine-backend.vercel.app/api/exam/submit`, {
+        const response = await fetch("/api/exam/submit", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
           },
+          credentials: "same-origin",
           body: JSON.stringify({
             lessonId,
             identificationAnswers: idInputs.map((input) => input.value),
