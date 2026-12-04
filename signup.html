@@ -184,7 +184,13 @@
           return;
         }
 
-        readefineAuth.saveUser(data.user);
+        readefineAuth.saveSession(data);
+        const sessionUser = await readefineAuth.getSession();
+        if (!sessionUser) {
+          message.textContent = "Account created, but the session was not established. Confirm your email, then log in.";
+          return;
+        }
+        readefineAuth.saveUser(sessionUser);
         window.location.href = "index.html";
       } catch (err) {
         message.textContent = "Cannot reach the server. Is the backend running?";

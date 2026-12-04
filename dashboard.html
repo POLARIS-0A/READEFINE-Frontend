@@ -112,7 +112,7 @@
   (async () => {
     const user = await readefineAuth.getSession();
     if (!user) {
-      window.location.href = "login.html";
+      window.location.href = "login.html?redirect=dashboard.html";
       return;
     }
     if (user.fullName) {
@@ -126,16 +126,15 @@
     const done = completedLessons.length;
     const percent = Math.round((done / TOTAL_LESSONS) * 100);
     const level = Math.min(4, Math.floor(done / 10) + 1);
+    const completedLessonIds = new Set(completedLessons.map((entry) => Number(entry.lesson_id)));
     const rankNames = ["Beginner Reader", "Word Explorer", "Sentence Builder", "Story Reader"];
-    const tierLogos = {
-      1: { src: "ASSETS/bronze.png", alt: "Bronze tier" },
-      2: { src: "ASSETS/silver.png", alt: "Silver tier" },
-      3: { src: "ASSETS/gold.png", alt: "Gold tier" },
-      4: { src: "ASSETS/gold.png", alt: "Gold tier" }
-    };
+    const tier = completedLessonIds.has(4)
+      ? { src: "ASSETS/gold.png", alt: "Gold tier" }
+      : completedLessonIds.has(1) && completedLessonIds.has(2)
+        ? { src: "ASSETS/silver.png", alt: "Silver tier" }
+        : { src: "ASSETS/bronze.png", alt: "Bronze tier" };
     const progressList = document.getElementById("progressList");
     const tierLogo = document.getElementById("tierLogo");
-    const tier = tierLogos[level];
 
     document.getElementById("progressPercent").textContent = percent + "%";
     document.getElementById("progressBar").style.width = percent + "%";

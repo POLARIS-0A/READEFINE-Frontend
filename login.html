@@ -120,48 +120,6 @@
       background: #113866;
       transform: translateY(-2px);
     }
-    .auth-divider {
-      margin: 24px 0;
-      display: flex;
-      align-items: center;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-    }
-    .auth-divider::before, .auth-divider::after {
-      content: '';
-      flex: 1;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .auth-divider::before { margin-right: 12px; }
-    .auth-divider::after { margin-left: 12px; }
-    
-    .social-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .social-btn {
-      padding: 12px;
-      background: #FFFFFF;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-dark);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 0.2s;
-      text-decoration: none;
-    }
-    .social-btn:hover {
-      background: #F8FBFF;
-      border-color: var(--soft-blue);
-    }
     .auth-footer-text {
       font-size: 0.9rem;
       color: var(--text-muted);
@@ -204,13 +162,6 @@
         <p id="message" style="margin-top:12px; font-size:0.9rem; color:#c0392b;"></p>
       </form>
 
-      <div class="auth-divider">OR</div>
-
-      <div class="social-btns">
-        <a href="#" class="social-btn">Google</a>
-        <a href="#" class="social-btn">Apple</a>
-      </div>
-
       <p class="auth-footer-text">
         Don't have an account? <a href="signup.html">Sign Up</a>
       </p>
@@ -221,8 +172,17 @@
   const form = document.getElementById("loginForm");
   const message = document.getElementById("message");
   const requestedDestination = new URLSearchParams(window.location.search).get("redirect");
-  const postLoginDestination = ["exams.html", "dashboard.html#progress", "levels.html"]
-    .includes(requestedDestination) ? requestedDestination : "index.html";
+  const protectedFiles = new Set(["dashboard.html", "levels.html", "lesson.html", "exams.html", "exam.html", "profile.html"]);
+  let postLoginDestination = "index.html";
+  if (requestedDestination) {
+    try {
+      const destination = new URL(requestedDestination, window.location.href);
+      const fileName = destination.pathname.split("/").pop();
+      if (destination.origin === window.location.origin && protectedFiles.has(fileName)) {
+        postLoginDestination = fileName + destination.search + destination.hash;
+      }
+    } catch {}
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -246,7 +206,13 @@
         return;
       }
 
-      readefineAuth.saveUser(data.user);
+      readefineAuth.saveSession(data);
+      const sessionUser = await readefineAuth.getSession();
+      if (!sessionUser) {
+        message.textContent = "Login succeeded, but the session was not established. Check the deployed backend.";
+        return;
+      }
+      readefineAuth.saveUser(sessionUser);
       window.location.href = postLoginDestination;
     } catch (err) {
       message.textContent = "Cannot reach the server. Is the backend running?";

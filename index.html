@@ -344,7 +344,7 @@
         </div>
 
           <!-- May checker logic na: pag may account na, direkta sa dashboard; pag wala, hihingi ng sign up/login -->
-          <button onclick="window.location.href='dashboard.html'" class="btn-primary" style="border: none; cursor: pointer; text-decoration: none;">Start Learning →</button>
+          <button onclick="handleStartLearning()" class="btn-primary" style="border: none; cursor: pointer; text-decoration: none;">Start Learning →</button>
         </div>
         
         <div class="illustration-box">
@@ -547,13 +547,15 @@
       loginModal.classList.add('active');
     }
 
-    function checkExistingAccount() {
-      return readefineAuth.isLoggedIn();
-    }
-
-    // "Start Learning" button logic na may account checker
-    function handleStartLearning() {
-      if (checkExistingAccount()) {
+    async function handleStartLearning() {
+      let user;
+      try {
+        user = await readefineAuth.getSession();
+      } catch (error) {
+        alert(error.message || 'Could not verify your session.');
+        return;
+      }
+      if (user) {
         // Kapag mayroon nang account, diretso na sa dashboard/susunod na pahina nang hindi na naglo-log in
         window.location.href = 'dashboard.html';
       } else {
@@ -585,7 +587,13 @@
           return;
         }
 
-        readefineAuth.saveUser(data.user);
+        readefineAuth.saveSession(data);
+        const sessionUser = await readefineAuth.getSession();
+        if (!sessionUser) {
+          message.textContent = 'Login succeeded, but the session was not established. Check the deployed backend.';
+          return;
+        }
+        readefineAuth.saveUser(sessionUser);
         updateAuthNav();
         if (pendingAuthDestination) {
           window.location.href = pendingAuthDestination;
@@ -629,7 +637,13 @@
           return;
         }
 
-        readefineAuth.saveUser(data.user);
+        readefineAuth.saveSession(data);
+        const sessionUser = await readefineAuth.getSession();
+        if (!sessionUser) {
+          message.textContent = 'Account created, but the session was not established. Confirm your email, then log in.';
+          return;
+        }
+        readefineAuth.saveUser(sessionUser);
         updateAuthNav();
         window.location.href = pendingAuthDestination || 'dashboard.html';
       } catch (error) {

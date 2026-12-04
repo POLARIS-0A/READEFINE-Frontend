@@ -454,6 +454,7 @@ window.checkAnswer = async function (question, correctAnswer, userAnswer) {
 
       try {
         const response = await fetch(`/api/exam/attempt/${lessonId}`, {
+          headers: window.readefineAuth.headers(),
           credentials: "same-origin",
         });
         const result = await response.json();
@@ -547,7 +548,7 @@ window.checkAnswer = async function (question, correctAnswer, userAnswer) {
         const response = await fetch("/api/exam/submit", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json",
+            ...window.readefineAuth.headers({ "Content-Type": "application/json" }),
           },
           credentials: "same-origin",
           body: JSON.stringify({
@@ -597,6 +598,21 @@ window.checkAnswer = async function (question, correctAnswer, userAnswer) {
     completeBtn.style.marginTop = "24px";
     completeBtn.textContent = "Mark Lesson as Completed";
 
+    async function restoreLessonCompletion() {
+      try {
+        const progress = await loadProgress();
+        const completed = progress.some((entry) =>
+          Number(entry.lesson_id) === lessonId && entry.completed
+        );
+        if (completed) {
+          completeBtn.textContent = "✅ Completed!";
+          completeBtn.disabled = true;
+        }
+      } catch (error) {
+        console.error("Could not restore lesson completion:", error);
+      }
+    }
+
     completeBtn.addEventListener("click", async () => {
       completeBtn.disabled = true;
       completeBtn.textContent = "Saving...";
@@ -611,6 +627,7 @@ window.checkAnswer = async function (question, correctAnswer, userAnswer) {
 
     document.querySelector(".main-content").appendChild(completeBtn);
     setupLessonReader();
+    restoreLessonCompletion();
   }
 
 })();

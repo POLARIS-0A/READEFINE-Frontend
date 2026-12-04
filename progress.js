@@ -1,5 +1,5 @@
 function authHeaders() {
-  return { "Content-Type": "application/json" };
+  return window.readefineAuth.headers({ "Content-Type": "application/json" });
 }
 
 async function saveProgress(lessonId, completed, score) {
